@@ -24,7 +24,13 @@ function isPrivateIPv6(ip) {
   if (addr.startsWith("fe8") || addr.startsWith("fe9") || addr.startsWith("fea") || addr.startsWith("feb")) return true; // link-local
   // IPv4-mapped addresses, e.g. ::ffff:127.0.0.1
   const mapped = addr.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  return mapped ? isPrivateIPv4(mapped[1]) : false;
+  if (mapped) return isPrivateIPv4(mapped[1]);
+  const hex = addr.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+  if (hex) {
+    const n = (parseInt(hex[1], 16) << 16) | parseInt(hex[2], 16);
+    return isPrivateIPv4([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join("."));
+  }
+  return false;
 }
 
 export function isPrivateIp(ip) {

@@ -73,7 +73,9 @@ async function readLimited(res) {
     }
   }
 
-  return Buffer.concat(chunks).toString("utf-8");
+  const buf = Buffer.concat(chunks);
+  const charset = /charset=["']?([\w-]+)/i.exec(res.headers.get("content-type") || "")?.[1] || "utf-8";
+  try { return new TextDecoder(charset).decode(buf); } catch { return buf.toString("utf-8"); }
 }
 
 /** Pull the readable text out of an HTML document. */
@@ -106,12 +108,13 @@ export function extractContent(html) {
   });
 
   let text = blocks.join("\n").trim();
+  const totalWords = text.split(/\s+/).filter(Boolean).length; // before truncation
   if (text.length > MAX_CHARS) {
     // Cut on a word boundary rather than mid-word.
     text = text.slice(0, MAX_CHARS).replace(/\s+\S*$/, "") + "…";
   }
 
-  return { title, text, wordCount: text.split(/\s+/).filter(Boolean).length };
+  return { title, text, totalWords, wordCount: text.split(/\s+/).filter(Boolean).length };
 }
 
 export async function scrape(url) {

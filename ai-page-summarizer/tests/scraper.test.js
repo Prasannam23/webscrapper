@@ -20,7 +20,7 @@ test("extractContent keeps article text and drops nav/scripts", () => {
 });
 
 test("isPrivateIp blocks internal ranges and allows public ones", () => {
-  for (const ip of ["127.0.0.1", "10.0.0.5", "192.168.1.1", "169.254.169.254", "::1", "::ffff:127.0.0.1"]) {
+  for (const ip of ["127.0.0.1", "10.0.0.5", "192.168.1.1", "169.254.169.254", "::1", "::ffff:127.0.0.1", "::ffff:7f00:1"]) {
     assert.equal(isPrivateIp(ip), true, ip);
   }
   for (const ip of ["8.8.8.8", "93.184.216.34"]) {

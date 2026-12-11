@@ -1,6 +1,6 @@
 # AI Page Summarizer
 
-Paste a URL, and the app scrapes the page's main text and uses a free AI model (Groq, Llama 3.3 70B) to write a short summary with key points.
+Paste a URL, and the app scrapes the page's main text and uses a free AI model (Groq, `openai/gpt-oss-120b` by default) to write a short summary with key points.
 
 **Live demo:** _add your deployed link here_
 
@@ -26,7 +26,7 @@ You need **Node.js 18.18 or newer** and a free Groq API key.
    ```
 3. **Create the `.env` file** in the **project root** (the same folder as `package.json`):
    ```bash
-   cp .env.example .env
+   echo 'GROQ_API_KEY=your_groq_api_key_here' > .env
    ```
    Then open `.env` and set your key:
    ```
@@ -58,9 +58,18 @@ Browser ──POST /api/summarize──▶ rate limit ▶ validate URL ▶ fetch
 - `lib/security.js` validates the URL and blocks private/internal addresses (SSRF protection).
 - `lib/scraper.js` downloads the page (10s timeout, 2 MB cap, max 3 redirects, each re-validated), removes nav/footer/scripts, picks the `article` or `main` element, dedupes text, and trims to 12,000 characters.
 - `lib/summarizer.js` asks the model for strict JSON (`summary` + `keyPoints`) and handles rate-limit and timeout errors with friendly messages.
+- `lib/cache.js` keeps recent results for 10 minutes so repeat URLs are instant and free.
 - `lib/rateLimit.js` limits each IP to 10 requests/minute to protect the free key.
 
+## Features
+
+- Three reading modes: **Gist**, **Explain simply**, **Skeptic** (what's claimed vs. what's missing).
+- Recent summaries are saved in your browser only (localStorage), never on the server.
+- Optional `GROQ_MODEL` env var to swap models.
+
 ## Known limitations
+
+- DNS rebinding: the host is validated, then `fetch` resolves it again. For hard guarantees, pin the validated IP in a custom dispatcher.
 
 - Pages that render content only with JavaScript (SPAs) won't have text to scrape.
 - Sites that block bots (Cloudflare, paywalls) return an error.
