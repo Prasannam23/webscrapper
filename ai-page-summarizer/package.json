@@ -1,0 +1,22 @@
+{
+  "name": "ai-page-summarizer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Paste a URL, get an AI summary. Next.js + Cheerio + Groq.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cheerio": "1.0.0",
+    "next": "14.2.15",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "engines": {
+    "node": ">=18.18"
+  }
+}
